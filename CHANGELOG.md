@@ -10,4 +10,4 @@ Release notes for the next version go here.
 
 - Initial installable release of the Antigravity–Codex skill pack.
 - Added the orchestrator, verifier, shared-memory, and desktop-testing skills.
-- Added deterministic ZIP packaging with SHA256 checksums.
+- Added ZIP packaging with SHA256 checksums and automated release gates on Linux, Windows, and macOS.

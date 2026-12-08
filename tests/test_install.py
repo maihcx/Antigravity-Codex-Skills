@@ -17,7 +17,7 @@ class InstallTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="bridge-skill-install-")
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name) / "đường dẫn [skills]"
+        self.root = Path(self.temp.name).resolve() / "đường dẫn [skills]"
         self.root.mkdir()
         self.antigravity = self.root / "antigravity"
         self.codex = self.root / "codex"
@@ -86,6 +86,7 @@ class InstallTests(unittest.TestCase):
         install(self.antigravity, self.codex)
         self.assertEqual(rule.read_text(), "keep")
 
+    @unittest.skipUnless(sys.platform == "win32", "Windows PowerShell entry point")
     def test_powershell_entrypoint_handles_spaces_and_unicode(self):
         script = ROOT / "Install-Skills.ps1"
         process = subprocess.run([r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", "-NoProfile",
@@ -95,6 +96,7 @@ class InstallTests(unittest.TestCase):
         self.assertEqual(process.returncode, 0, process.stderr)
         self.assertEqual(json.loads(process.stdout)["antigravity_dir"], str(self.antigravity))
 
+    @unittest.skipUnless(sys.platform == "win32", "Windows PowerShell entry point")
     def test_powershell_can_install_only_desktop_without_routing(self):
         process = subprocess.run([r"C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe", "-NoProfile",
                                   "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "Install-Skills.ps1"),

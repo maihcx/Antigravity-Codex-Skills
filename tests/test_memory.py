@@ -20,7 +20,7 @@ class MemoryTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix="bridge-memory-")
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        self.root = Path(self.temp.name).resolve()
         self.memory = Memory(self.root)
         self.memory.init()
         (self.root / "product.py").write_text("result = 42\n", encoding="utf-8")

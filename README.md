@@ -205,14 +205,23 @@ If no output path is supplied, the builder exports to `~/Downloads/Antigravity-C
 
 ## Publish to GitHub
 
-Create an empty GitHub repository, then add its actual URL as this local repository's remote:
+Add a dated `## [X.Y.Z]` entry to `CHANGELOG.md`, then validate and build the release locally:
 
 ```powershell
-git remote add origin https://github.com/YOUR_USERNAME/Antigravity-Codex-Skills.git
-git push -u origin main
+.\scripts\release\validate-release-readiness.ps1 -Version X.Y.Z
+.\scripts\release\build-package.ps1 -Version X.Y.Z
+.\scripts\release\validate-release-readiness.ps1 -Version X.Y.Z -PackageZip dist/Antigravity-Codex-Skills-vX.Y.Z.zip
 ```
 
-Replace `YOUR_USERNAME` with the intended account or organization. GitHub authentication is handled by your existing Git configuration. Release ZIPs can be built locally with the command above and uploaded separately when needed.
+Commit and push the changes, then create and push the matching tag:
+
+```powershell
+git tag -a vX.Y.Z -m "Release vX.Y.Z"
+git push origin main
+git push origin vX.Y.Z
+```
+
+The release workflow runs unit tests and package smoke tests on Linux, Windows, and macOS before publishing `Antigravity-Codex-Skills-vX.Y.Z.zip` and the `Antigravity-Codex-Skills.zip` alias. Release notes come from the matching changelog entry. Tags containing a hyphen are skipped; this workflow publishes stable releases only. The Windows PowerShell installer tests run on Windows; the Python tests and Bash package tests also run on Linux and macOS.
 
 ## Uninstall
 

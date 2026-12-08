@@ -15,7 +15,7 @@ spec.loader.exec_module(builder)
 class BuildPackTests(unittest.TestCase):
     def test_package_checksums_and_install_from_extracted_archive(self):
         with tempfile.TemporaryDirectory(prefix="skill-pack-build-") as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             result = builder.build(root / "export" / "Antigravity-Codex-Skills")
             archive = Path(result["archive"])
             self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(), result["sha256"])
