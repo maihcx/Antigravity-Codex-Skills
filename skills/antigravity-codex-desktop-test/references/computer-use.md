@@ -1,6 +1,8 @@
-# Thao tác trong phiên có Computer Use
+# Fallback: thao tác trong phiên có Computer Use
 
-Đọc skill Computer Use và tài liệu kèm theo đang được host cung cấp trước. Các cell dưới dùng API `@oai/sky` đã có ở môi trường tạo gói; đối chiếu API hiện tại nếu plugin đổi. Chạy bằng công cụ `node_repl`, không chạy dưới `node.exe`/Python/subprocess để thay thế runtime host.
+Dùng nhánh này khi cua.ai chưa cài/không khả dụng theo bước chọn công cụ, hoặc người dùng chỉ định Computer Use. Ghi lý do chọn vào report. Đọc skill Computer Use và tài liệu kèm theo đang được host cung cấp trước; hướng dẫn host quyết định runtime/API và nhịp quan sát.
+
+Các cell dưới chỉ áp dụng nếu host hướng dẫn API `@oai/sky` qua `node_repl`; nếu host cung cấp runtime khác, dùng đúng hướng dẫn đó thay vì buộc import `@oai/sky`. Với nhánh `@oai/sky`, chạy bằng công cụ `node_repl`, không chạy dưới `node.exe`/Python/subprocess để thay thế runtime host. Token/index của cua.ai không dùng được trong Computer Use.
 
 ## Capability và chọn cửa sổ
 

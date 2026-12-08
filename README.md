@@ -1,6 +1,6 @@
 # Antigravity–Codex Skills
 
-A reusable skill pack for coordinating Antigravity and ChatGPT/Codex through **Antigravity-Codex-MCP**, with independent verification, shared workspace context, and Windows desktop testing through Computer Use.
+A reusable skill pack for coordinating Antigravity and ChatGPT/Codex through **Antigravity-Codex-MCP**, with independent verification, shared workspace context, and Windows desktop testing that prefers cua.ai and falls back to Computer Use.
 
 [Tiếng Việt](README.vi.md)
 
@@ -15,7 +15,7 @@ This repository contains the **skills, installer, memory helpers, and tests**. T
 | [`antigravity-codex-orchestrator`](skills/antigravity-codex-orchestrator/SKILL.md) | Delegate implementation to Codex, track MCP jobs, coordinate verification, and iterate on findings. |
 | [`antigravity-codex-verifier`](skills/antigravity-codex-verifier/SKILL.md) | Write and execute meaningful checks, request a fresh Codex review, and compare results against acceptance criteria. |
 | [`antigravity-codex-memory`](skills/antigravity-codex-memory/SKILL.md) | Share compact checkpoints, source-backed facts, executed checks, and review evidence between jobs. |
-| [`antigravity-codex-desktop-test`](skills/antigravity-codex-desktop-test/SKILL.md) | Test a real Windows application with Computer Use, record expected versus actual behavior, and repeat affected cases after fixes. |
+| [`antigravity-codex-desktop-test`](skills/antigravity-codex-desktop-test/SKILL.md) | Test a real Windows application using the installed cua.ai skill first, with Computer Use fallback; record expected versus actual behavior and repeat affected cases after fixes. |
 
 The skill instructions currently use Vietnamese. This README provides the English installation and usage guide.
 
@@ -25,9 +25,9 @@ The skill instructions currently use Vietnamese. This README provides the Englis
 - **Windows PowerShell 5.1 or later** for the Windows installation wrappers.
 - **Antigravity and/or Codex** with access to the project workspace.
 - For coordinated MCP jobs: a working **Antigravity-Codex-MCP** installation exposing `chatgpt_codex` and its `codex_status`, `codex_ask`, and `codex_result` tools. Client-side tool names may include a server prefix.
-- For desktop testing: a **Codex session with the host Computer Use plugin**, its documented JavaScript runtime, and access to the Windows desktop and target application.
+- For desktop testing: a session with the **cua.ai skill/runtime** (usually `cua-driver`, through CLI or connected MCP) and access to the Windows desktop and target application. If cua.ai is absent or unavailable, the skill falls back to the **host Computer Use plugin** and its documented runtime.
 
-Installing this pack does not install Computer Use, change account authentication, or grant desktop access to a CLI worker.
+Installing this pack does not install cua.ai or Computer Use, change account authentication, or grant desktop access to a CLI worker.
 
 ## Installation
 
@@ -57,7 +57,7 @@ Reload Antigravity's skills and rules, or restart the application. Start a new C
 .\Install-Skills.cmd -Skill antigravity-codex-desktop-test -NoRouting
 ```
 
-The standalone desktop skill can run directly in a Codex chat that has Computer Use. The other skills are needed only when using their coordination or shared-memory workflows.
+The standalone desktop skill can run directly in a session that has cua.ai or Computer Use. The other skills are needed only when using their coordination or shared-memory workflows.
 
 `-NoRouting` skips writing the routing rule. It preserves a rule that was installed previously; remove that specific rule separately if you want to stop automatic routing.
 
@@ -112,16 +112,17 @@ Only one agent edits product code at a time. Worker prompts carry `BRIDGE_ROLE=e
 
 ### Test a desktop application
 
-In a Codex chat with Computer Use:
+In a session with cua.ai or Computer Use:
 
 ```text
 Use $antigravity-codex-desktop-test to test the Windows application in this
-workspace. Check the main workflow and the reported regression using Computer
-Use. Record the tested build, expected versus actual results, and evidence.
+workspace. Prefer the installed cua.ai skill (usually cua-driver); fall back to
+Computer Use if unavailable. Check the main workflow and reported regression.
+Record the backend, tested build, expected versus actual results, and evidence.
 After an authorized fix, rerun the failed case and affected regression cases.
 ```
 
-The skill checks the host's Computer Use instructions and probes the runtime in the **session that will perform the test**. It selects a returned application/window, observes its state, performs one action, and refreshes the observation before continuing.
+The skill checks for the installed cua.ai skill and probes its CLI or connected MCP in the **session that will perform the test**. If unavailable, it records the reason and probes the host's Computer Use runtime. It selects a returned application/window and follows the chosen tool's observation, action, and verification rules. cua.ai tests do not require `node_repl` or `@oai/sky`; those are used only when the Computer Use host documents that runtime.
 
 Reports are stored under:
 
@@ -129,9 +130,9 @@ Reports are stored under:
 .agent-bridge/desktop/<task-id>/<run-id>/report.md
 ```
 
-Each case records `PASS`, `FAIL`, `BLOCKED`, or `NOT_RUN`, together with its acceptance criterion, preconditions, expected behavior, actual observations, and evidence references. Screenshots are recorded as files only when a real artifact was exported; tool-only screenshots are identified as such.
+Each case records `PASS`, `FAIL`, `BLOCKED`, or `NOT_RUN`, together with its acceptance criterion, preconditions, expected behavior, actual observations, and evidence references. Reports include the selected backend, transport/version, capability results, and any fallback reason. Screenshots are recorded as files only when a real artifact was exported; tool-only screenshots are identified as such.
 
-**Desktop capability does not transfer through MCP.** The current bridge runs temporary Codex CLI jobs and can read desktop chat context. It does not send commands into an existing desktop chat. If the worker lacks Computer Use, the skill records `BLOCKED` and prepares a compact handoff for a capable desktop session.
+**Desktop capability does not transfer through MCP.** The current bridge runs temporary Codex CLI jobs and can read desktop chat context. It does not send commands into an existing desktop chat. A CLI worker can test with cua.ai if its own CLI/MCP reaches the target desktop. If neither cua.ai nor Computer Use is usable, the skill records `BLOCKED` and prepares a compact handoff for a capable session. Tool switching must respect permission denials and confirmation requirements.
 
 ## Shared context and evidence
 
@@ -156,7 +157,7 @@ This is shared **file-based context**. It does not synchronize hidden chat state
 - The memory gate checks evidence links, fingerprints, declared coverage, and recorded verdicts. It does not authenticate reviewer identity or prove semantic correctness.
 - The current `finish` gate handles **command checks and review records**, not GUI observations. A successful gate result does not establish that desktop tests passed. A GUI-only task may not meet that gate's command-evidence requirements.
 - Build success, unit tests, text review, and screenshots each support different claims. Missing desktop capability must remain a blocker for criteria requiring live UI observation.
-- The desktop skill follows the active host's Computer Use restrictions and confirmation requirements. It does not automate the Codex/ChatGPT UI to bypass a missing execution capability.
+- The desktop skill follows the selected cua.ai or Computer Use runtime's restrictions and confirmation requirements. It does not automate the Codex/ChatGPT UI to bypass a missing execution capability.
 
 ## Development
 

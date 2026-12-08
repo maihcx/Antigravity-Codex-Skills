@@ -1,4 +1,4 @@
 interface:
   display_name: "Antigravity ↔ Codex Desktop Test"
-  short_description: "Test GUI Windows bằng Computer Use và lưu bằng chứng"
-  default_prompt: "Dùng $antigravity-codex-desktop-test để kiểm thử ứng dụng desktop này bằng Computer Use, ghi expected/actual và bằng chứng, rồi kiểm thử lại sau khi sửa các lỗi tìm thấy."
+  short_description: "Test GUI: ưu tiên cua.ai, fallback Computer Use"
+  default_prompt: "Dùng $antigravity-codex-desktop-test để kiểm thử desktop, ưu tiên skill cua.ai đã cài và fallback Computer Use nếu không khả dụng, ghi expected/actual, backend và bằng chứng, rồi kiểm thử lại sau fix."

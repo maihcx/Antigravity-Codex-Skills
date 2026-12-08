@@ -9,7 +9,7 @@ Dùng MCP `chatgpt_codex` đã cài. Bộ skill không phải dịch vụ chạy
 
 Nếu prompt có `BRIDGE_ROLE=executor` hoặc `BRIDGE_ROLE=reviewer`, bạn là worker: thực hiện vai trò đó, không gọi lại orchestrator hay giao tiếp vòng lặp với chính mình. Không cần tạo subagent hoặc nhiều worker song song cho quy trình này.
 
-Với kiểm thử GUI Windows, đọc [antigravity-codex-desktop-test](../antigravity-codex-desktop-test/SKILL.md) trước khi giao việc. Test desktop cần Computer Use trong chính phiên thao tác; job MCP CLI không kế thừa desktop tool của chat này. Theo nhánh capability/handoff của skill đó, lưu report GUI riêng và không coi build/unit test hoặc review đồng ý là đã test cửa sổ thật.
+Với kiểm thử GUI Windows, đọc [antigravity-codex-desktop-test](../antigravity-codex-desktop-test/SKILL.md) trước khi giao việc. Ưu tiên skill cua.ai đã cài (thường là `cua-driver`), fallback Computer Use nếu cua.ai không khả dụng; kiểm tra capability trong chính phiên thao tác. Worker CLI dùng được cua.ai nếu có CLI/MCP truy cập desktop, nhưng không kế thừa tool của chat này. Theo nhánh capability/handoff của skill đó, lưu backend/lý do fallback và report GUI riêng; không coi build/unit test hoặc review đồng ý là đã test cửa sổ thật.
 
 ## Khởi động và tiếp tục
 

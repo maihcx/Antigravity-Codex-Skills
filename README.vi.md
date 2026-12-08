@@ -11,7 +11,7 @@ Bộ skill dùng cầu nối **Antigravity-Codex-MCP** (`chatgpt_codex`) đã c�
 | `antigravity-codex-orchestrator` | Nhận yêu cầu lập trình, giao Codex thực hiện, theo dõi job và lặp sửa theo finding. |
 | `antigravity-codex-verifier` | Thiết kế/chạy test, nhận một lượt review mới từ Codex và đối chiếu tiêu chí. |
 | `antigravity-codex-memory` | Chia sẻ checkpoint, quyết định và bằng chứng trong workspace; tạo brief gọn, phát hiện dữ liệu stale. |
-| `antigravity-codex-desktop-test` | Test GUI Windows bằng Computer Use, ghi expected/actual và bằng chứng, đối soát và kiểm thử lại sau fix. |
+| `antigravity-codex-desktop-test` | Test GUI Windows, ưu tiên skill cua.ai đã cài và fallback Computer Use; ghi expected/actual, bằng chứng và kiểm thử lại sau fix. |
 
 ## Cài đặt
 
@@ -29,7 +29,7 @@ Chỉ bổ sung skill test desktop vào hai agent, giữ nguyên routing hiện 
 .\Install-Skills.ps1 -Skill antigravity-codex-desktop-test -NoRouting
 ```
 
-`-Skill` có thể chọn một hoặc nhiều tên skill qua PowerShell hoặc lặp `--skill` với `install_skills.py`; không truyền thì cài cả bộ. Bản cài riêng dùng trực tiếp trong chat Codex có Computer Use, không cần cài các skill workflow khác.
+`-Skill` có thể chọn một hoặc nhiều tên skill qua PowerShell hoặc lặp `--skill` với `install_skills.py`; không truyền thì cài cả bộ. Bản cài riêng dùng trực tiếp trong phiên có cua.ai hoặc Computer Use, không cần cài các skill workflow khác.
 
 Mở lại Antigravity hoặc nạp lại skills/rules sau cài. Chọn một thư mục dự án làm workspace khi giao việc. Nếu dùng Antigravity IDE/đường dẫn skill khác, truyền `-AntigravityDir <skills dir> -RulesDir <rules dir>`. Có thể chỉ định `-PythonPath <python.exe>`.
 
@@ -60,17 +60,20 @@ Script `antigravity-codex-memory/scripts/bridge_memory.py` cung cấp init/start
 
 Không lưu secret hoặc toàn transcript vào memory. Không tự commit thư mục memory. Toàn bộ bộ nhớ nằm trong dự án, không được đóng gói hoặc gửi lên dịch vụ lưu trữ chung.
 
-## Kiểm thử desktop bằng Computer Use
+## Kiểm thử desktop: ưu tiên cua.ai, fallback Computer Use
 
 ```text
 Dùng $antigravity-codex-desktop-test để test desktop ứng dụng <app> tại <workspace>.
-Kiểm tra các luồng <danh sách> bằng Computer Use; lưu expected/actual, build identity
-và bằng chứng. Giao Codex sửa các lỗi trong phạm vi rồi chạy lại ca bị ảnh hưởng.
+Kiểm tra các luồng <danh sách>, ưu tiên skill cua.ai đã cài (thường là cua-driver),
+fallback Computer Use nếu không khả dụng; lưu backend, expected/actual, build
+identity và bằng chứng. Giao Codex sửa các lỗi trong phạm vi rồi chạy lại ca bị ảnh hưởng.
 ```
 
-Skill đọc hướng dẫn Computer Use đang có ở host, kiểm tra `node_repl` + `@oai/sky`, chọn cửa sổ được runtime trả về và quan sát sau từng thao tác. Báo cáo/ảnh thật (khi xuất được artifact) lưu ở `.agent-bridge/desktop/<task-id>/<run-id>/`; mẫu report có sẵn trong skill. Nó không cài Computer Use hoặc cấp quyền desktop.
+Skill đọc skill cua.ai đã cài và probe CLI/MCP ngay trong phiên thực hiện test. Nếu thiếu skill/runtime cua.ai hoặc không kết nối được, nó ghi lý do rồi fallback sang Computer Use theo hướng dẫn host. Nhánh cua.ai không yêu cầu `node_repl` hay `@oai/sky`; nhánh Computer Use chỉ dùng chúng khi host hướng dẫn. Sau khi chọn đúng cửa sổ từ discovery, thực hiện theo quy tắc quan sát/thao tác/kiểm chứng của công cụ đó. Không chuyển công cụ để né từ chối quyền hoặc yêu cầu xác nhận.
 
-MCP hiện tạo phiên Codex CLI tạm và chỉ đọc context chat. Nó không gửi lệnh vào cửa sổ chat này; Computer Use của một chat không tự có trong worker. Nếu worker thiếu tool/helper, nó trả `BLOCKED` và một handoff gọn để tiếp tục trong chat Codex có Computer Use. Không mô phỏng thao tác bằng lời và không điều khiển UI Codex để gửi prompt.
+Báo cáo/ảnh thật (khi xuất được artifact) lưu ở `.agent-bridge/desktop/<task-id>/<run-id>/`; mẫu report có sẵn trong skill. Ghi công cụ đã chọn, transport/phiên bản, kết quả capability và lý do fallback nếu có. Bộ skill này không cài cua.ai, Computer Use hoặc cấp quyền desktop.
+
+MCP hiện tạo phiên Codex CLI tạm và chỉ đọc context chat. Nó không gửi lệnh vào cửa sổ chat này; desktop tool của một chat không tự có trong worker. Worker CLI vẫn test được nếu CLI/MCP cua.ai của nó truy cập đúng desktop. Nếu cả cua.ai và Computer Use không khả dụng, trả `BLOCKED` và handoff gọn để tiếp tục trong phiên có công cụ phù hợp. Không mô phỏng thao tác bằng lời và không điều khiển UI Codex để gửi prompt.
 
 Các ca có `PASS/FAIL/BLOCKED/NOT_RUN`, liên kết tiêu chí và build; sau fix cần build/chạy lại đúng bản và giữ report lỗi gốc. Command tests và review được báo riêng. Gate `finish` hiện chưa hiểu bằng chứng GUI: gate pass không tự chứng minh GUI pass, task chỉ có GUI có thể chưa đủ điều kiện gate. Không tạo check rỗng/đọc report để giả kiểm thử desktop.
 

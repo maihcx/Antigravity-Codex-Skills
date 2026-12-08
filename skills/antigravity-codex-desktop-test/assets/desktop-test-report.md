@@ -7,7 +7,9 @@
 - Build command/kết quả và cách xác định tiến trình đang chạy đúng build:
 - Commit, thay đổi chưa commit và source/fixture fingerprint liên quan:
 - App/window được discovery trả về; dữ liệu thử (không chứa secret):
-- Runtime capability: chưa kiểm tra / import OK / discovery OK / state OK / lỗi cụ thể:
+- Công cụ đã chọn: cua.ai / Computer Use; đường dẫn skill, transport CLI/MCP/runtime host và phiên bản đọc được:
+- Capability trong phiên test: chưa kiểm tra / CLI hoặc tool OK / discovery OK / state OK / lỗi cụ thể:
+- Kết quả probe cua.ai và lý do fallback Computer Use nếu có:
 - Run trước và lý do chạy lại:
 
 ## Ca kiểm thử
