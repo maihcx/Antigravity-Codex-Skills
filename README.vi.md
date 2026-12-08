@@ -2,6 +2,8 @@
 
 [English](README.md)
 
+Các bản phát hành được đóng gói thành ZIP có tên theo version và alias `latest`; quy trình release kiểm tra package trên Linux, Windows và macOS trước khi tạo GitHub Release.
+
 Bộ skill dùng cầu nối **Antigravity-Codex-MCP** (`chatgpt_codex`) đã cài. Nó bổ sung quy trình làm việc cho agent, không thay thế hoặc cài lại MCP.
 
 | Skill | Vai trò |

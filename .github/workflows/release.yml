@@ -1,0 +1,149 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  linux-gate:
+    name: Linux release gate
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Extract version from tag
+        id: ver
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Validate release readiness
+        shell: pwsh
+        run: ./scripts/release/validate-release-readiness.ps1 -Version '${{ steps.ver.outputs.version }}'
+      - name: Run unit tests
+        run: python -B -m unittest discover -s tests -v
+      - name: Run Bash package smoke test
+        shell: bash
+        run: bash tests/test-release-package.sh
+
+  windows-gate:
+    name: Windows release gate
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Extract version from tag
+        id: ver
+        shell: powershell
+        run: |
+          $version = "${env:GITHUB_REF_NAME}".Substring(1)
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+      - name: Validate release readiness
+        shell: powershell
+        run: .\scripts\release\validate-release-readiness.ps1 -Version '${{ steps.ver.outputs.version }}'
+      - name: Run unit tests
+        shell: powershell
+        run: python -B -m unittest discover -s tests -v
+      - name: Run PowerShell package smoke test
+        shell: powershell
+        run: .\tests\test-release-package.ps1
+
+  macos-gate:
+    name: macOS release gate
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: macos-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run unit tests
+        run: python -B -m unittest discover -s tests -v
+      - name: Run Bash package smoke test
+        shell: bash
+        run: bash tests/test-release-package.sh
+
+  release:
+    name: Build and publish release
+    needs:
+      - linux-gate
+      - windows-gate
+      - macos-gate
+    if: ${{ !contains(github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Extract version from tag
+        id: ver
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Build release ZIPs
+        shell: pwsh
+        run: ./scripts/release/build-package.ps1 -Version '${{ steps.ver.outputs.version }}'
+      - name: Validate release package
+        shell: pwsh
+        run: ./scripts/release/validate-release-readiness.ps1 -Version '${{ steps.ver.outputs.version }}' -PackageZip 'dist/Antigravity-Codex-Skills-v${{ steps.ver.outputs.version }}.zip'
+      - name: Extract release notes from CHANGELOG
+        shell: bash
+        run: |
+          python3 - '${{ steps.ver.outputs.version }}' <<'PY'
+          from pathlib import Path
+          import re
+          import sys
+
+          version = sys.argv[1]
+          body = Path('CHANGELOG.md').read_text(encoding='utf-8')
+          pattern = rf'(?ms)^##\s*\[{re.escape(version)}\][^\n]*\n(.*?)(?=^##\s*\[|\Z)'
+          match = re.search(pattern, body)
+          if not match:
+              raise SystemExit(f"No '## [{version}]' section in CHANGELOG.md")
+          Path('release-notes.md').write_text(match.group(1).strip() + '\n', encoding='utf-8')
+          PY
+      - name: Create GitHub release with ZIP assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="${{ steps.ver.outputs.version }}"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --title "Antigravity-Codex-Skills $GITHUB_REF_NAME" --notes-file release-notes.md
+            gh release upload "$GITHUB_REF_NAME" --clobber \
+              "dist/Antigravity-Codex-Skills-v${version}.zip" \
+              "dist/Antigravity-Codex-Skills.zip"
+          else
+            gh release create "$GITHUB_REF_NAME" \
+              --title "Antigravity-Codex-Skills $GITHUB_REF_NAME" \
+              --notes-file release-notes.md \
+              "dist/Antigravity-Codex-Skills-v${version}.zip" \
+              "dist/Antigravity-Codex-Skills.zip"
+          fi
+      - name: Write release summary
+        shell: bash
+        run: |
+          version="${{ steps.ver.outputs.version }}"
+          sha="$(sha256sum "dist/Antigravity-Codex-Skills-v${version}.zip" | awk '{print $1}')"
+          {
+            printf '## Antigravity-Codex-Skills release published\n\n'
+            printf -- '- **Version tag**: %s\n' "$GITHUB_REF_NAME"
+            printf -- '- **Versioned asset**: `Antigravity-Codex-Skills-v%s.zip`\n' "$version"
+            printf -- '- **Latest alias**: `Antigravity-Codex-Skills.zip`\n'
+            printf -- '- **SHA256**: `%s`\n' "$sha"
+          } >> "$GITHUB_STEP_SUMMARY"

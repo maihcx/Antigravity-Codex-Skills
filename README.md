@@ -182,7 +182,7 @@ Run it explicitly when a live integration check is needed. It creates a temporar
 python -B build_pack.py dist/Antigravity-Codex-Skills
 ```
 
-This creates an extracted package and `dist/Antigravity-Codex-Skills.zip`. The package includes the installers, both READMEs, routing rule, skills, and `SHA256SUMS.txt`. Tests, local reports, repository metadata, and workspace memory are excluded.
+This creates an extracted package and `dist/Antigravity-Codex-Skills.zip`. The package includes the installers, both READMEs, changelog, license, routing rule, skills, and `SHA256SUMS.txt`. Tests, local reports, repository metadata, and workspace memory are excluded.
 
 If no output path is supplied, the builder exports to `~/Downloads/Antigravity-Codex-Skills` and a neighboring ZIP.
 
@@ -197,6 +197,7 @@ If no output path is supplied, the builder exports to `~/Downloads/Antigravity-C
 ├── Install-Skills.ps1           # PowerShell entry point
 ├── Install-Skills.cmd           # Windows convenience wrapper
 ├── build_pack.py                # Installable ZIP builder
+├── scripts/release/             # Cross-platform release build and readiness checks
 ├── antigravity-codex-routing.md # Antigravity routing rule
 ├── README.md                    # English guide
 └── README.vi.md                 # Vietnamese guide

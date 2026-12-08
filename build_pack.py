@@ -13,7 +13,11 @@ ROOT = Path(__file__).resolve().parent
 def build(output):
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=True)
-    paths = [ROOT / name for name in ("install_skills.py", "Install-Skills.ps1", "Install-Skills.cmd", "README.md", "README.vi.md", "antigravity-codex-routing.md")]
+    paths = [ROOT / name for name in (
+        "install_skills.py", "Install-Skills.ps1", "Install-Skills.cmd",
+        "README.md", "README.vi.md", "CHANGELOG.md", "LICENSE",
+        ".gitattributes", ".gitignore", "antigravity-codex-routing.md",
+    )]
     paths += [path for path in (ROOT / "skills").rglob("*") if path.is_file() and path.suffix != ".pyc" and "__pycache__" not in path.parts]
     exported = []
     for path in sorted(paths):
