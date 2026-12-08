@@ -1,0 +1,4 @@
+interface:
+  display_name: "Antigravity ↔ Codex Shared Memory"
+  short_description: "Brief gọn, checkpoint và bằng chứng còn hiệu lực"
+  default_prompt: "Dùng $antigravity-codex-memory để khôi phục ngữ cảnh cần thiết và tiếp tục task đang làm."

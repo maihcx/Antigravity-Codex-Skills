@@ -1,0 +1,4 @@
+interface:
+  display_name: "Antigravity → Codex Orchestrator"
+  short_description: "Giao việc, review và lặp sửa qua Codex MCP"
+  default_prompt: "Dùng $antigravity-codex-orchestrator để giao việc này cho Codex, kiểm chứng và lưu ngữ cảnh chung."

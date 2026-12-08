@@ -1,0 +1,4 @@
+interface:
+  display_name: "Antigravity ↔ Codex Verification"
+  short_description: "Test thực tế và review chéo theo tiêu chí"
+  default_prompt: "Dùng $antigravity-codex-verifier để viết test, đối soát với Codex và sửa các lỗi còn lại."

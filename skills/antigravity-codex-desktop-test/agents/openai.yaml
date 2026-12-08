@@ -1,0 +1,4 @@
+interface:
+  display_name: "Antigravity ↔ Codex Desktop Test"
+  short_description: "Test GUI Windows bằng Computer Use và lưu bằng chứng"
+  default_prompt: "Dùng $antigravity-codex-desktop-test để kiểm thử ứng dụng desktop này bằng Computer Use, ghi expected/actual và bằng chứng, rồi kiểm thử lại sau khi sửa các lỗi tìm thấy."
